@@ -64,7 +64,7 @@ The capture date is read from the file itself.
 ## How it works
 
 - `scraper/scrape.py` finds the "FLOW has N members" heading (or the older "FLOW currently has N Members"), reads the list beneath it, and compares it with `data/members.csv`.
-- `.github/workflows/scrape.yml` runs it daily at 13:17 UTC and on demand (**Actions → Check FLOW member list → Run workflow**). transportation.gov blocks GitHub's servers, so the page is read through the r.jina.ai reader service; since 2026-10-24 that service is refused too (403), so runs currently fail.
+- `.github/workflows/scrape.yml` runs it daily at 13:17 UTC and on demand (**Actions → Check FLOW member list → Run workflow**). transportation.gov blocks GitHub's servers, so the page is read through the r.jina.ai reader service. If the repository secret `JINA_API_KEY` is set, it is sent to the service (a free key works); without it the service is used anonymously.
 - `.github/workflows/heartbeat.yml` runs weekly on GitHub's servers. If there has been no commit for 25 days, it adds a heartbeat commit so GitHub doesn't pause the schedule (public repositories are paused after 60 days without activity).
 - If the page layout changes and the list can't be found, the run fails (and GitHub emails you) rather than recording bad data.
 

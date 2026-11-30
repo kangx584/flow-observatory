@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -54,7 +55,14 @@ def fetch(url: str = URL) -> str:
         return resp.text
     except requests.RequestException as e:
         print(f"::warning::Direct fetch failed ({e}); trying reader fallback.")
-    resp = requests.get(READER_URL, headers={"Accept": "text/plain"}, timeout=90)
+    reader_headers = {"Accept": "text/plain"}
+    key = os.environ.get("JINA_API_KEY", "").strip()
+    if key:  # optional; set as the repository secret JINA_API_KEY
+        reader_headers["Authorization"] = f"Bearer {key}"
+    resp = requests.get(READER_URL, headers=reader_headers, timeout=90)
+    if resp.status_code == 401 and not key:
+        print("::error title=Reader needs an API key::r.jina.ai returned 401 Unauthorized. "
+              "Add a free Jina API key as the repository secret JINA_API_KEY.")
     resp.raise_for_status()
     return resp.text
 
